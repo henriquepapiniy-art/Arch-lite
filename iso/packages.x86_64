@@ -1,0 +1,25 @@
+# ---- ficam no sistema instalado ----
+base
+linux
+linux-firmware
+amd-ucode
+intel-ucode
+mkinitcpio
+grub
+efibootmgr
+sudo
+e2fsprogs
+dosfstools
+
+# ---- só na live: removidos no fim da instalação ----
+mkinitcpio-archiso
+syslinux
+calamares
+cage
+mesa
+qt6-wayland
+adwaita-cursors
+noto-fonts
+noto-fonts-cjk
+rsync
+squashfs-tools

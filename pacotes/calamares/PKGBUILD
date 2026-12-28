@@ -1,0 +1,32 @@
+# Calamares não está nos repositórios oficiais do Arch; é compilado pelo workflow.
+pkgname=calamares
+pkgver=3.3.14
+pkgrel=1
+pkgdesc="Instalador gráfico"
+arch=('x86_64')
+url="https://github.com/calamares/calamares"
+license=('GPL-3.0-or-later')
+depends=('qt6-base' 'qt6-svg' 'qt6-declarative' 'yaml-cpp' 'kpmcore' 'kcoreaddons'
+         'libpwquality' 'polkit-qt6' 'python' 'icu' 'parted' 'rsync' 'squashfs-tools')
+makedepends=('cmake' 'ninja' 'extra-cmake-modules' 'qt6-tools' 'git')
+options=('!debug')
+source=("calamares::git+https://github.com/calamares/calamares.git#commit=21ea803527735cfaf54fa6059e71d1ef65004864")
+sha256sums=('SKIP')
+
+build() {
+  cmake -S calamares -B build -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DWITH_QT6=ON \
+    -DWITH_QML=ON \
+    -DBUILD_TESTING=OFF \
+    -DBUILD_SCHEMA_TESTING=OFF \
+    -DBUILD_CRASH_REPORTING=OFF \
+    -DINSTALL_CONFIG=OFF
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

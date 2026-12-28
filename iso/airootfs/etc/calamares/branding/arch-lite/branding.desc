@@ -1,0 +1,27 @@
+---
+componentName: arch-lite
+welcomeStyleCalamares: false
+welcomeExpandingLogo: false
+windowExpanding: fullscreen
+windowSize: 1024px,640px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+strings:
+  productName: "Arch-lite"
+  shortProductName: "Arch-lite"
+  version: ""
+  shortVersion: ""
+  versionedName: "Arch-lite"
+  shortVersionedName: "Arch-lite"
+  bootloaderEntryName: "Arch-lite"
+images:
+  productLogo: "logo.svg"
+  productIcon: "logo.svg"
+style:
+  SidebarBackground: "#14212b"
+  SidebarText: "#e8eef2"
+  SidebarTextCurrent: "#14212b"
+  SidebarBackgroundCurrent: "#5fd0c5"
+slideshow: "show.qml"
+slideshowAPI: 2

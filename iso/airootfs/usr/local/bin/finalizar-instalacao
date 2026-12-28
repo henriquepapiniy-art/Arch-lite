@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Roda dentro do sistema recém-copiado, chamado pelo instalador.
+set -euo pipefail
+
+# A ISO deixa o /boot vazio: recoloca o kernel
+for dir in /usr/lib/modules/*/; do
+  if [[ -f "$dir/pkgbase" ]]; then
+    install -Dm644 "${dir}vmlinuz" "/boot/vmlinuz-$(<"${dir}pkgbase")"
+  fi
+done
+
+# Tira tudo que era só da live
+rm -f /etc/mkinitcpio.conf.d/archiso.conf \
+      /etc/systemd/system/instalador.service \
+      /etc/systemd/system/graphical.target.wants/instalador.service \
+      /etc/systemd/system/getty@tty1.service \
+      /etc/systemd/system-generators/systemd-gpt-auto-generator \
+      /etc/systemd/logind.conf.d/nao-suspender.conf \
+      /etc/pam.d/instalador
+rm -rf /etc/calamares
+
+pacman -Rns --noconfirm calamares cage mesa qt6-wayland adwaita-cursors \
+  noto-fonts noto-fonts-cjk mkinitcpio-archiso syslinux rsync squashfs-tools
+
+# Chaves do pacman
+pacman-key --init
+pacman-key --populate archlinux
+gpgconf --homedir /etc/pacman.d/gnupg --kill all
+
+rm -f /usr/local/bin/finalizar-instalacao

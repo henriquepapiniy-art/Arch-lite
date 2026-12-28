@@ -1,0 +1,33 @@
+[Unit]
+Description=Instalador do Arch-lite
+After=systemd-user-sessions.service dbus.socket systemd-logind.service getty@tty1.service
+Wants=dbus.socket systemd-logind.service
+Conflicts=getty@tty1.service
+
+[Service]
+Type=simple
+User=root
+PAMName=instalador
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+UtmpIdentifier=tty1
+UtmpMode=user
+Environment=XDG_SESSION_TYPE=wayland
+Environment=QT_QPA_PLATFORM=wayland
+Environment=LANG=pt_BR.UTF-8
+Environment=XKB_DEFAULT_LAYOUT=br
+Environment=XKB_DEFAULT_VARIANT=abnt2
+Environment=XCURSOR_THEME=Adwaita
+# permite abrir em máquinas virtuais e placas sem aceleração
+Environment=WLR_RENDERER_ALLOW_SOFTWARE=1
+ExecStart=/usr/bin/cage -- /usr/bin/calamares
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=graphical.target
