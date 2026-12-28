@@ -1,6 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Instalar Arch (archinstall)
-Exec=sudo archinstall
-Icon=system-software-install
-Terminal=true

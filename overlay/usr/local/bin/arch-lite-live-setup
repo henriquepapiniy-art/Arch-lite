@@ -1,6 +1,0 @@
-#!/usr/bin/env bash
-set -euo pipefail
-
-groupadd -rf autologin
-id arch &>/dev/null || useradd -m -G wheel,autologin -s /usr/bin/bash arch
-passwd -d arch
