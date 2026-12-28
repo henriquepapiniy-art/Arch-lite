@@ -1,0 +1,27 @@
+# Pacotes somados ao perfil oficial "releng" (um por linha).
+
+# Ambiente grafico
+xorg-server
+xf86-input-libinput
+xfce4
+lightdm
+lightdm-gtk-greeter
+
+# Rede
+networkmanager
+network-manager-applet
+
+# Audio
+pipewire-pulse
+wireplumber
+pavucontrol
+xfce4-pulseaudio-plugin
+
+# Programas
+firefox
+firefox-i18n-pt-br
+mousepad
+gvfs
+
+# Fontes
+ttf-dejavu

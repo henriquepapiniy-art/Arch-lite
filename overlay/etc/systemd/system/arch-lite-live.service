@@ -1,0 +1,11 @@
+[Unit]
+Description=Cria o usuario da sessao live
+Before=display-manager.service lightdm.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/arch-lite-live-setup
+
+[Install]
+WantedBy=multi-user.target

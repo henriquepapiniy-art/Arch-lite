@@ -1,0 +1,13 @@
+# remove from airootfs!
+[Trigger]
+Operation = Install
+Type = Package
+Target = glibc
+
+[Action]
+Description = Gerando os locales pt_BR e en_US...
+When = PostTransaction
+Depends = glibc
+Depends = sed
+Depends = sh
+Exec = /bin/sh -c "sed -i -E 's/^#(pt_BR.UTF-8|en_US.UTF-8)/\1/' /etc/locale.gen && locale-gen"
