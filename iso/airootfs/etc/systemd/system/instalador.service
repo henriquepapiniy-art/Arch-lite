@@ -19,6 +19,8 @@ UtmpIdentifier=tty1
 UtmpMode=user
 Environment=XDG_SESSION_TYPE=wayland
 Environment=QT_QPA_PLATFORM=wayland
+# sem isto a janela fica em branco com desenho por software
+Environment=QT_QUICK_BACKEND=software
 Environment=LANG=pt_BR.UTF-8
 Environment=XKB_DEFAULT_LAYOUT=br
 Environment=XKB_DEFAULT_VARIANT=abnt2

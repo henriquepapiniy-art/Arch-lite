@@ -1,7 +1,7 @@
 # Calamares não está nos repositórios oficiais do Arch; é compilado pelo workflow.
 pkgname=calamares
 pkgver=3.3.14
-pkgrel=1
+pkgrel=2
 pkgdesc="Instalador gráfico"
 arch=('x86_64')
 url="https://github.com/calamares/calamares"
@@ -12,6 +12,18 @@ makedepends=('cmake' 'ninja' 'extra-cmake-modules' 'qt6-tools' 'git')
 options=('!debug')
 source=("calamares::git+https://github.com/calamares/calamares.git#commit=21ea803527735cfaf54fa6059e71d1ef65004864")
 sha256sums=('SKIP')
+
+prepare() {
+  cd calamares
+  # corrige o texto do fuso no resumo (erro da tradução pt_BR)
+  sed -i 's|>Configure timezone para 1<|>Definir o fuso horário para %1.<|' lang/calamares_pt_BR.ts
+  # esconde "entrar automaticamente" (ainda não há interface)
+  sed -i '/ui->checkBoxDoAutoLogin->setChecked( m_config->doAutoLogin() );/a\    ui->checkBoxDoAutoLogin->hide();' src/modules/users/UsersPage.cpp
+  # esconde o botão que mostra o log durante a instalação
+  sed -i '/barLayout->addWidget( toolBar );/a\    toolBar->hide();' src/libcalamaresui/viewpages/ExecutionViewStep.cpp
+  grep -q 'checkBoxDoAutoLogin->hide' src/modules/users/UsersPage.cpp
+  grep -q 'toolBar->hide' src/libcalamaresui/viewpages/ExecutionViewStep.cpp
+}
 
 build() {
   cmake -S calamares -B build -G Ninja \
