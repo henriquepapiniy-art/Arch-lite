@@ -2,6 +2,13 @@
 # Roda dentro do sistema recém-copiado, chamado pelo instalador.
 set -euo pipefail
 
+# escolha feita na tela "Interface": grafica ou servidor
+perfil="${1:-}"
+case "$perfil" in
+  grafica|servidor) ;;
+  *) echo "Perfil desconhecido: '$perfil'" >&2; exit 1 ;;
+esac
+
 # A ISO deixa o /boot vazio: recoloca o kernel
 for dir in /usr/lib/modules/*/; do
   if [[ -f "$dir/pkgbase" ]]; then
@@ -19,15 +26,34 @@ rm -f /etc/mkinitcpio.conf.d/archiso.conf \
       /etc/pam.d/instalador
 rm -rf /etc/calamares
 
-pacman -Rns --noconfirm calamares qt6-wayland noto-fonts-cjk \
-  mkinitcpio-archiso syslinux rsync squashfs-tools
+so_da_live=(calamares qt6-wayland noto-fonts-cjk mkinitcpio-archiso syslinux squashfs-tools)
+so_do_servidor=(openssh nftables fail2ban python-systemd nano htop tmux git wget cronie man-db man-pages rsync)
 
-# Nossa interface: tela de carregamento, tela de bloqueio e som
-# (o instalador inclui o carregamento no boot quando vê o plymouth)
-plymouth-set-default-theme gts-vi
-systemctl enable greetd.service NetworkManager.service
-systemctl set-default graphical.target
-systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.service || true
+if [[ $perfil == servidor ]]; then
+  # tira a interface gráfica junto com o que era da live
+  pacman -Rns --noconfirm "${so_da_live[@]}" gts-vi
+
+  dados=/usr/share/arch-lite/servidor
+  install -Dm644 "$dados/jail.local" /etc/fail2ban/jail.local
+  install -Dm644 "$dados/sshd.conf" /etc/ssh/sshd_config.d/10-arch-lite.conf
+  install -Dm644 "$dados/issue" /etc/issue
+
+  # SSH, firewall (só o SSH entra), proteção de senha, tarefas agendadas e rede
+  systemctl enable sshd.service nftables.service fail2ban.service cronie.service NetworkManager.service
+  systemctl set-default multi-user.target
+else
+  pacman -Rns --noconfirm "${so_da_live[@]}"
+  # -u: mantém o que algum outro programa usa
+  pacman -Rnsu --noconfirm "${so_do_servidor[@]}"
+
+  # Nossa interface: tela de carregamento, tela de bloqueio e som
+  # (o instalador inclui o carregamento no boot quando vê o plymouth)
+  plymouth-set-default-theme gts-vi
+  systemctl enable greetd.service NetworkManager.service
+  systemctl set-default graphical.target
+  systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.service || true
+fi
+rm -rf /usr/share/arch-lite
 
 # Chaves do pacman
 pacman-key --init

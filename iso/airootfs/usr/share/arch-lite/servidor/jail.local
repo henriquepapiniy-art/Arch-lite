@@ -1,0 +1,8 @@
+# Bloqueia quem erra a senha do SSH várias vezes
+[DEFAULT]
+backend = systemd
+banaction = nftables
+banaction_allports = nftables[type=allports]
+
+[sshd]
+enabled = true

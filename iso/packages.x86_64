@@ -12,6 +12,21 @@ e2fsprogs
 dosfstools
 # nossa interface (traz junto a área de trabalho, o bloqueio e o carregamento)
 gts-vi
+# modo servidor (removidos se a escolha for interface gráfica)
+networkmanager
+openssh
+nftables
+fail2ban
+python-systemd
+nano
+htop
+tmux
+git
+wget
+cronie
+man-db
+man-pages
+rsync
 
 # ---- só na live: removidos no fim da instalação ----
 mkinitcpio-archiso
@@ -19,5 +34,4 @@ syslinux
 calamares
 qt6-wayland
 noto-fonts-cjk
-rsync
 squashfs-tools

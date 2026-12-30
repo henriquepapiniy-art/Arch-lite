@@ -27,6 +27,8 @@ Environment=XKB_DEFAULT_VARIANT=abnt2
 Environment=XCURSOR_THEME=Adwaita
 # permite abrir em máquinas virtuais e placas sem aceleração
 Environment=WLR_RENDERER_ALLOW_SOFTWARE=1
+# com OpenGL por software a tela do instalador ficava parada
+Environment=WLR_RENDERER=pixman
 ExecStart=/usr/bin/cage -- /usr/bin/calamares
 Restart=always
 RestartSec=2

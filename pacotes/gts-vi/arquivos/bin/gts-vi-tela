@@ -1,0 +1,7 @@
+#!/bin/sh
+# Abre a tela de bloqueio
+export XKB_DEFAULT_LAYOUT=br XKB_DEFAULT_VARIANT=abnt2 XCURSOR_THEME=Adwaita
+export WLR_RENDERER_ALLOW_SOFTWARE=1
+# sem placa com aceleração (máquina virtual), desenha sem OpenGL para a tela não travar
+ls /dev/dri/renderD* >/dev/null 2>&1 || export WLR_RENDERER=pixman
+exec cage -s -- gts-vi-bloqueio
