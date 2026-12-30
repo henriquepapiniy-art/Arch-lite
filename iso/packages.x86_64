@@ -10,6 +10,8 @@ efibootmgr
 sudo
 e2fsprogs
 dosfstools
+# o instalador usa para achar o carregamento (plymouth); sem ele fica só texto
+which
 # nossa interface (traz junto a área de trabalho, o bloqueio e o carregamento)
 gts-vi
 # modo servidor (removidos se a escolha for interface gráfica)
