@@ -1,0 +1,12 @@
+window.active.title.bg.color: #161616
+window.inactive.title.bg.color: #262626
+window.active.label.text.color: #ffffff
+window.inactive.label.text.color: #a0a8ad
+window.active.button.unpressed.image.color: #ffffff
+window.inactive.button.unpressed.image.color: #a0a8ad
+window.active.border.color: #161616
+window.inactive.border.color: #262626
+menu.items.bg.color: #161616
+menu.items.text.color: #e8eef2
+menu.items.active.bg.color: #2e2e2e
+menu.items.active.text.color: #ffffff

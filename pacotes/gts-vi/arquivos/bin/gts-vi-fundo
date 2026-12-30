@@ -1,0 +1,4 @@
+#!/bin/sh
+# (Re)desenha o papel de parede
+pkill -u "$(id -u)" -x swaybg 2>/dev/null
+exec swaybg -i "${XDG_CONFIG_HOME:-$HOME/.config}/gts-vi/fundo.png" -m fill

@@ -54,6 +54,22 @@ jobs:
           cp ./*.pkg.tar.zst /tmp/archlite-repo/
           repo-add /tmp/archlite-repo/archlite.db.tar.gz /tmp/archlite-repo/*.pkg.tar.zst
 
+      - name: Montar o pacote da nossa interface
+        run: |
+          # usa o repositório da interface; enquanto ele for privado, usa a cópia daqui
+          if GIT_TERMINAL_PROMPT=0 git clone --depth 1 https://github.com/henriquepapiniy-art/Gts-vi /tmp/gts-vi; then
+            echo "Interface vinda do Gts-vi"
+          else
+            cp -r pacotes/gts-vi /tmp/gts-vi
+            echo "::warning::Gts-vi está privado: usando a cópia da interface guardada neste repositório"
+          fi
+          id build >/dev/null 2>&1 || useradd -m build
+          chown -R build /tmp/gts-vi
+          (cd /tmp/gts-vi && sudo -u build makepkg -d --noconfirm)
+          mkdir -p /tmp/gtsvi-repo
+          cp /tmp/gts-vi/*.pkg.tar.zst /tmp/gtsvi-repo/
+          repo-add /tmp/gtsvi-repo/gtsvi.db.tar.gz /tmp/gtsvi-repo/*.pkg.tar.zst
+
       - name: Gerar ISO
         run: mkarchiso -v -r -w /tmp/work -o out iso
 

@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""Tela de bloqueio do Arch-lite (roda dentro do greetd)."""
+import json
+import os
+import pwd
+import socket
+import struct
+
+import gi
+
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+from gi.repository import Gdk, GLib, Gtk  # noqa: E402
+
+MARCA = os.environ.get("GTS_VI_MARCA", "/usr/share/gts-vi/imagens/marca.png")
+CSS = b"""
+window { background: #12282c; }
+label { color: #ffffff; font-family: "Noto Sans", "DejaVu Sans"; }
+.nome { font-size: 22px; font-weight: bold; }
+.erro { color: #ff9a8a; font-size: 14px; }
+.linha { background: #2fa89d; }
+entry, button, combobox button {
+  background: #161616; color: #ffffff; border: 1px solid #161616; border-radius: 10px;
+  box-shadow: none; min-height: 40px; font-size: 15px; text-shadow: none;
+}
+entry { padding: 0 14px; caret-color: #ffffff; }
+entry:focus, button:focus { border-color: #2fa89d; }
+button { min-width: 44px; }
+"""
+
+
+def usuarios():
+    lista = []
+    for u in pwd.getpwall():
+        if 1000 <= u.pw_uid < 60000 and not u.pw_shell.endswith(("nologin", "false")):
+            lista.append((u.pw_name, (u.pw_gecos.split(",")[0] or u.pw_name)))
+    return lista
+
+
+class Greetd:
+    """Protocolo do greetd: tamanho (4 bytes) + JSON."""
+
+    def __init__(self, caminho):
+        self.sock = socket.socket(socket.AF_UNIX)
+        self.sock.connect(caminho)
+
+    def _ler(self, quanto):
+        dados = b""
+        while len(dados) < quanto:
+            pedaco = self.sock.recv(quanto - len(dados))
+            if not pedaco:
+                raise OSError("greetd fechou a conexão")
+            dados += pedaco
+        return dados
+
+    def pedir(self, **mensagem):
+        corpo = json.dumps(mensagem).encode()
+        self.sock.sendall(struct.pack("=I", len(corpo)) + corpo)
+        tamanho = struct.unpack("=I", self._ler(4))[0]
+        return json.loads(self._ler(tamanho))
+
+    def entrar(self, usuario, senha):
+        """True se a senha estiver certa e a sessão começar."""
+        resposta = self.pedir(type="create_session", username=usuario)
+        for _ in range(5):
+            if resposta["type"] != "auth_message":
+                break
+            tipo = resposta.get("auth_message_type")
+            extra = {"response": senha} if tipo in ("secret", "visible") else {}
+            resposta = self.pedir(type="post_auth_message_response", **extra)
+        if resposta["type"] == "success":
+            resposta = self.pedir(type="start_session", cmd=["gts-vi-sessao"], env=[])
+            if resposta["type"] == "success":
+                return True
+        self.pedir(type="cancel_session")
+        return False
+
+
+class Bloqueio(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="Arch-lite", decorated=False)
+        self.usuarios = usuarios()
+        provedor = Gtk.CssProvider()
+        provedor.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(
+            Gdk.Screen.get_default(), provedor, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+        tudo = Gtk.Box(spacing=48, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
+        self.add(tudo)
+        tudo.add(Gtk.Image.new_from_file(MARCA))
+
+        linha = Gtk.Box(valign=Gtk.Align.CENTER)
+        linha.set_size_request(2, 360)
+        linha.get_style_context().add_class("linha")
+        tudo.add(linha)
+
+        direita = Gtk.Box(spacing=18, valign=Gtk.Align.CENTER)
+        tudo.add(direita)
+        foto = Gtk.DrawingArea(valign=Gtk.Align.CENTER)
+        foto.set_size_request(96, 96)
+        foto.connect("draw", self.desenhar_foto)
+        direita.add(foto)
+
+        coluna = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, valign=Gtk.Align.CENTER)
+        direita.add(coluna)
+        if len(self.usuarios) > 1:
+            self.escolha = Gtk.ComboBoxText()
+            for login, nome in self.usuarios:
+                self.escolha.append(login, nome)
+            self.escolha.set_active(0)
+            coluna.add(self.escolha)
+        else:
+            self.escolha = None
+            nome = self.usuarios[0][1] if self.usuarios else "Usuário"
+            rotulo = Gtk.Label(label=nome, xalign=0)
+            rotulo.get_style_context().add_class("nome")
+            coluna.add(rotulo)
+
+        campo = Gtk.Box(spacing=10)
+        coluna.add(campo)
+        self.senha = Gtk.Entry(visibility=False, placeholder_text="Senha", width_chars=18)
+        self.senha.connect("activate", self.entrar)
+        campo.add(self.senha)
+        botao = Gtk.Button.new_from_icon_name("go-next-symbolic", Gtk.IconSize.BUTTON)
+        botao.connect("clicked", self.entrar)
+        campo.add(botao)
+
+        self.erro = Gtk.Label(label=" ", xalign=0)
+        self.erro.get_style_context().add_class("erro")
+        coluna.add(self.erro)
+
+    def desenhar_foto(self, _, c):
+        c.arc(48, 48, 48, 0, 6.2832)
+        c.set_source_rgb(0.91, 0.933, 0.949)
+        c.fill_preserve()
+        c.clip()
+        c.set_source_rgb(0.071, 0.157, 0.173)
+        c.arc(48, 36, 17, 0, 6.2832)
+        c.fill()
+        c.arc(48, 96, 34, 0, 6.2832)
+        c.fill()
+
+    def entrar(self, _):
+        if not self.usuarios or not self.senha.get_text():
+            return
+        usuario = self.escolha.get_active_id() if self.escolha else self.usuarios[0][0]
+        self.erro.set_text("Entrando…")
+        self.senha.set_sensitive(False)
+        GLib.timeout_add(50, self.tentar, usuario, self.senha.get_text())
+
+    def tentar(self, usuario, senha):
+        try:
+            certo = Greetd(os.environ["GREETD_SOCK"]).entrar(usuario, senha)
+        except (OSError, KeyError, ValueError):
+            certo = False
+        if certo:
+            Gtk.main_quit()
+        else:
+            self.erro.set_text("Senha incorreta")
+            self.senha.set_text("")
+            self.senha.set_sensitive(True)
+            self.senha.grab_focus()
+        return False
+
+
+if __name__ == "__main__":
+    janela = Bloqueio()
+    janela.connect("destroy", Gtk.main_quit)
+    janela.fullscreen()
+    janela.show_all()
+    janela.senha.grab_focus()
+    Gtk.main()

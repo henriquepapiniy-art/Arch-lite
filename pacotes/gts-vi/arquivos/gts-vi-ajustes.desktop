@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Ajustes
+Comment=Papel de parede, imagem da barra e desligar
+Exec=gts-vi-ajustes
+Icon=/usr/share/gts-vi/imagens/ajustes.png
+Categories=Settings;

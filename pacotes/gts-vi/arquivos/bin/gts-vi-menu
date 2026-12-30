@@ -1,0 +1,11 @@
+#!/bin/sh
+# Menu "Arch-lite" da barra
+escolha=$(printf 'Programas\nAjustes\nReiniciar\nDesligar\nSair\n' |
+  fuzzel --dmenu --config /usr/share/gts-vi/fuzzel.ini --lines 5 --width 18)
+case "$escolha" in
+  Programas) exec fuzzel --config /usr/share/gts-vi/fuzzel.ini ;;
+  Ajustes) exec gts-vi-ajustes ;;
+  Reiniciar) exec systemctl reboot ;;
+  Desligar) exec systemctl poweroff ;;
+  Sair) exec labwc --exit ;;
+esac

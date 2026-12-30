@@ -10,16 +10,14 @@ efibootmgr
 sudo
 e2fsprogs
 dosfstools
+# nossa interface (traz junto a área de trabalho, o bloqueio e o carregamento)
+gts-vi
 
 # ---- só na live: removidos no fim da instalação ----
 mkinitcpio-archiso
 syslinux
 calamares
-cage
-mesa
 qt6-wayland
-adwaita-cursors
-noto-fonts
 noto-fonts-cjk
 rsync
 squashfs-tools

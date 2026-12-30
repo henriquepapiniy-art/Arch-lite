@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Arch-lite
+Description=Tela de carregamento do Arch-lite
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/gts-vi
+ScriptFile=/usr/share/plymouth/themes/gts-vi/gts-vi.script

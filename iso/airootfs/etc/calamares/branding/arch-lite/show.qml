@@ -8,7 +8,7 @@ Presentation {
         Column {
             anchors.centerIn: parent
             spacing: 24
-            Image { source: "logo.svg"; anchors.horizontalCenter: parent.horizontalCenter }
+            Image { source: "logo.png"; anchors.horizontalCenter: parent.horizontalCenter }
             Text { text: "Arch-lite"; color: "#e8eef2"; font.pixelSize: 32 }
         }
     }

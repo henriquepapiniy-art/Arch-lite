@@ -1,0 +1,56 @@
+Window.SetBackgroundTopColor(0.086, 0.086, 0.086);
+Window.SetBackgroundBottomColor(0.086, 0.086, 0.086);
+
+largura = Window.GetWidth();
+altura = Window.GetHeight();
+
+marca = Image("marca.png");
+marca_s = Sprite(marca);
+marca_s.SetPosition(largura / 2 - marca.GetWidth() / 2, altura / 2 - marca.GetHeight() + 60, 1);
+
+trilho = Image("trilho.png");
+barra_x = largura / 2 - trilho.GetWidth() / 2;
+barra_y = altura / 2 + 120;
+trilho_s = Sprite(trilho);
+trilho_s.SetPosition(barra_x, barra_y, 1);
+
+barra = Image("barra.png");
+barra_s = Sprite();
+barra_s.SetPosition(barra_x, barra_y, 2);
+
+texto = Image("carregando.png");
+texto_s = Sprite(texto);
+texto_s.SetPosition(largura / 2 - texto.GetWidth() / 2, barra_y + 30, 1);
+
+fun progresso(tempo, fracao) {
+  w = Math.Int(barra.GetWidth() * fracao);
+  if (w >= 1) barra_s.SetImage(barra.Scale(w, barra.GetHeight()));
+}
+Plymouth.SetBootProgressFunction(progresso);
+
+# Pedido de senha (só aparece se o disco for criptografado)
+ponto = Image("ponto.png");
+fun pedir_senha(mensagem, quantos) {
+  trilho_s.SetOpacity(0);
+  barra_s.SetOpacity(0);
+  aviso = Image("senha.png");
+  texto_s.SetImage(aviso);
+  texto_s.SetPosition(largura / 2 - aviso.GetWidth() / 2, barra_y - 20, 1);
+  for (i = 0; i < 32; i++) {
+    pontos[i] = Sprite();
+    if (i < quantos) {
+      pontos[i].SetImage(ponto);
+      pontos[i].SetPosition(largura / 2 - quantos * 8 + i * 16, barra_y + 30, 3);
+    }
+  }
+}
+Plymouth.SetDisplayPasswordFunction(pedir_senha);
+
+fun voltar() {
+  trilho_s.SetOpacity(1);
+  barra_s.SetOpacity(1);
+  texto_s.SetImage(texto);
+  texto_s.SetPosition(largura / 2 - texto.GetWidth() / 2, barra_y + 30, 1);
+  for (i = 0; i < 32; i++) pontos[i].SetOpacity(0);
+}
+Plymouth.SetDisplayNormalFunction(voltar);

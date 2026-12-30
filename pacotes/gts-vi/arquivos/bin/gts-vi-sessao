@@ -1,0 +1,14 @@
+#!/bin/sh
+# Abre a área de trabalho do Arch-lite
+export XDG_CURRENT_DESKTOP=gts-vi
+export XDG_SESSION_TYPE=wayland
+export XKB_DEFAULT_LAYOUT=br
+export XKB_DEFAULT_VARIANT=abnt2
+export WLR_RENDERER_ALLOW_SOFTWARE=1
+
+pasta="${XDG_CONFIG_HOME:-$HOME/.config}/gts-vi"
+mkdir -p "$pasta"
+[ -f "$pasta/fundo.png" ] || cp /usr/share/gts-vi/imagens/fundo.png "$pasta/fundo.png"
+[ -f "$pasta/barra.png" ] || cp /usr/share/gts-vi/imagens/barra.png "$pasta/barra.png"
+
+exec labwc -C /usr/share/gts-vi/labwc

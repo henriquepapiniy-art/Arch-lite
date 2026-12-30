@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Ajustes do Arch-lite: escolher imagem do fundo e da barra, reiniciar e desligar."""
+import os
+import subprocess
+
+import gi
+
+gi.require_version("Gtk", "3.0")
+gi.require_version("GdkPixbuf", "2.0")
+from gi.repository import GdkPixbuf, GLib, Gtk  # noqa: E402
+
+PADRAO = "/usr/share/gts-vi/imagens"
+PASTA = os.path.join(GLib.get_user_config_dir(), "gts-vi")
+
+
+def aplicar(nome):
+    comando = "gts-vi-fundo" if nome == "fundo.png" else "gts-vi-barra"
+    subprocess.Popen([comando], start_new_session=True,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def salvar(origem, nome):
+    limite = 1920 if nome == "fundo.png" else 64
+    imagem = GdkPixbuf.Pixbuf.new_from_file(origem).apply_embedded_orientation()
+    largura, altura = imagem.get_width(), imagem.get_height()
+    if max(largura, altura) > limite:
+        fator = limite / max(largura, altura)
+        imagem = imagem.scale_simple(max(1, round(largura * fator)), max(1, round(altura * fator)),
+                                     GdkPixbuf.InterpType.BILINEAR)
+    os.makedirs(PASTA, exist_ok=True)
+    temporario = os.path.join(PASTA, "." + nome)
+    imagem.savev(temporario, "png", [], [])
+    os.replace(temporario, os.path.join(PASTA, nome))
+
+
+class Ajustes(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="Ajustes")
+        self.set_default_size(380, -1)
+        self.set_resizable(False)
+        caixa = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin=18)
+        self.add(caixa)
+
+        for titulo, nome in (("Papel de parede", "fundo.png"), ("Imagem da barra", "barra.png")):
+            caixa.add(Gtk.Label(label=titulo, xalign=0))
+            linha = Gtk.Box(spacing=8, homogeneous=True)
+            self.botao(linha, "Escolher imagem", self.escolher, nome)
+            self.botao(linha, "Voltar à original", self.original, nome)
+            caixa.add(linha)
+
+        caixa.add(Gtk.Separator(margin_top=8, margin_bottom=8))
+        linha = Gtk.Box(spacing=8, homogeneous=True)
+        self.botao(linha, "Sair", self.rodar, ["labwc", "--exit"])
+        self.botao(linha, "Reiniciar", self.rodar, ["systemctl", "reboot"])
+        self.botao(linha, "Desligar", self.rodar, ["systemctl", "poweroff"])
+        caixa.add(linha)
+
+    def botao(self, caixa, texto, acao, argumento):
+        b = Gtk.Button(label=texto)
+        b.connect("clicked", lambda _: acao(argumento))
+        caixa.add(b)
+
+    def escolher(self, nome):
+        janela = Gtk.FileChooserDialog(title="Escolher imagem", parent=self,
+                                       action=Gtk.FileChooserAction.OPEN)
+        janela.add_buttons("Cancelar", Gtk.ResponseType.CANCEL, "Usar", Gtk.ResponseType.OK)
+        filtro = Gtk.FileFilter()
+        filtro.set_name("Imagens")
+        filtro.add_pixbuf_formats()
+        janela.add_filter(filtro)
+        imagens = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_PICTURES)
+        janela.set_current_folder(imagens or GLib.get_home_dir())
+        resposta = janela.run()
+        arquivo = janela.get_filename()
+        janela.destroy()
+        if resposta != Gtk.ResponseType.OK or not arquivo:
+            return
+        try:
+            salvar(arquivo, nome)
+        except GLib.Error:
+            aviso = Gtk.MessageDialog(parent=self, modal=True, message_type=Gtk.MessageType.ERROR,
+                                      buttons=Gtk.ButtonsType.OK, text="Não consegui abrir essa imagem.")
+            aviso.run()
+            aviso.destroy()
+            return
+        aplicar(nome)
+
+    def original(self, nome):
+        salvar(os.path.join(PADRAO, nome), nome)
+        aplicar(nome)
+
+    def rodar(self, comando):
+        subprocess.Popen(comando)
+
+
+if __name__ == "__main__":
+    GLib.set_prgname("gts-vi-ajustes")
+    janela = Ajustes()
+    janela.connect("destroy", Gtk.main_quit)
+    janela.show_all()
+    Gtk.main()

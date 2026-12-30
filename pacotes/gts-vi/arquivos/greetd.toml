@@ -1,0 +1,6 @@
+[terminal]
+vt = 1
+
+[default_session]
+command = "env XKB_DEFAULT_LAYOUT=br XKB_DEFAULT_VARIANT=abnt2 XCURSOR_THEME=Adwaita WLR_RENDERER_ALLOW_SOFTWARE=1 cage -s -- gts-vi-bloqueio"
+user = "greeter"

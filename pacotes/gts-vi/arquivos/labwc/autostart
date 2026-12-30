@@ -1,0 +1,2 @@
+gts-vi-fundo >/dev/null 2>&1 &
+gts-vi-barra >/dev/null 2>&1 &

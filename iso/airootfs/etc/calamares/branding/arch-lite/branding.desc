@@ -16,8 +16,8 @@ strings:
   shortVersionedName: "Arch-lite"
   bootloaderEntryName: "Arch-lite"
 images:
-  productLogo: "logo.svg"
-  productIcon: "logo.svg"
+  productLogo: "logo.png"
+  productIcon: "logo.png"
 style:
   SidebarBackground: "#14212b"
   SidebarText: "#e8eef2"

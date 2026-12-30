@@ -1,0 +1,25 @@
+# Interface gráfica do Arch-lite
+pkgname=gts-vi
+pkgver=1.0
+pkgrel=1
+pkgdesc="Interface gráfica do Arch-lite"
+arch=('any')
+url="https://github.com/henriquepapiniy-art/Gts-vi"
+license=('custom')
+depends=('labwc' 'waybar' 'swaybg' 'fuzzel' 'foot' 'pcmanfm' 'firefox' 'firefox-i18n-pt-br'
+         'greetd' 'cage' 'mesa' 'plymouth' 'python' 'python-gobject' 'python-cairo' 'gtk3' 'librsvg'
+         'adwaita-icon-theme' 'adwaita-cursors' 'noto-fonts' 'polkit' 'procps-ng'
+         'networkmanager' 'pipewire' 'pipewire-pulse' 'wireplumber' 'zram-generator')
+
+package() {
+  local src="$startdir/arquivos"
+  install -Dm755 -t "$pkgdir/usr/bin" "$src"/bin/*
+  install -Dm644 -t "$pkgdir/usr/share/gts-vi/imagens" "$src"/imagens/*
+  install -Dm644 -t "$pkgdir/usr/share/gts-vi/barra" "$src"/barra/*
+  install -Dm644 -t "$pkgdir/usr/share/gts-vi/labwc" "$src"/labwc/*
+  install -Dm644 -t "$pkgdir/usr/share/gts-vi" "$src/fuzzel.ini" "$src/foot.ini" "$src/greetd.toml"
+  install -Dm644 -t "$pkgdir/usr/share/plymouth/themes/gts-vi" "$src"/plymouth/*
+  install -Dm644 "$src/greetd-gts-vi.conf" "$pkgdir/usr/lib/systemd/system/greetd.service.d/gts-vi.conf"
+  install -Dm644 "$src/zram-generator.conf" "$pkgdir/usr/lib/systemd/zram-generator.conf"
+  install -Dm644 -t "$pkgdir/usr/share/applications" "$src/gts-vi-ajustes.desktop"
+}

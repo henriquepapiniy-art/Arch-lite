@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<labwc_config>
+  <core><gap>0</gap></core>
+  <theme>
+    <cornerRadius>8</cornerRadius>
+    <font><name>Noto Sans</name><size>11</size></font>
+  </theme>
+  <keyboard>
+    <default />
+    <keybind key="W-Return"><action name="Execute" command="foot --config=/usr/share/gts-vi/foot.ini" /></keybind>
+    <keybind key="W-space"><action name="Execute" command="fuzzel --config /usr/share/gts-vi/fuzzel.ini" /></keybind>
+  </keyboard>
+  <mouse><default /></mouse>
+</labwc_config>

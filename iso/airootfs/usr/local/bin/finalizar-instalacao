@@ -19,8 +19,15 @@ rm -f /etc/mkinitcpio.conf.d/archiso.conf \
       /etc/pam.d/instalador
 rm -rf /etc/calamares
 
-pacman -Rns --noconfirm calamares cage mesa qt6-wayland adwaita-cursors \
-  noto-fonts noto-fonts-cjk mkinitcpio-archiso syslinux rsync squashfs-tools
+pacman -Rns --noconfirm calamares qt6-wayland noto-fonts-cjk \
+  mkinitcpio-archiso syslinux rsync squashfs-tools
+
+# Nossa interface: tela de carregamento, tela de bloqueio e som
+# (o instalador inclui o carregamento no boot quando vê o plymouth)
+plymouth-set-default-theme gts-vi
+systemctl enable greetd.service NetworkManager.service
+systemctl set-default graphical.target
+systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.service || true
 
 # Chaves do pacman
 pacman-key --init

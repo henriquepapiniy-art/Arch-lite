@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<openbox_menu>
+  <menu id="root-menu" label="Arch-lite">
+    <item label="Programas"><action name="Execute" command="fuzzel --config /usr/share/gts-vi/fuzzel.ini" /></item>
+    <item label="Pastas"><action name="Execute" command="pcmanfm" /></item>
+    <item label="Terminal"><action name="Execute" command="foot --config=/usr/share/gts-vi/foot.ini" /></item>
+    <item label="Ajustes"><action name="Execute" command="gts-vi-ajustes" /></item>
+  </menu>
+</openbox_menu>

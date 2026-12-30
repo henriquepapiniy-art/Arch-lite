@@ -1,0 +1,36 @@
+[
+  {
+    "name": "topo",
+    "layer": "top",
+    "position": "top",
+    "height": 30,
+    "spacing": 16,
+    "modules-left": ["image#minha", "custom/arch", "custom/arquivo", "custom/janela", "wlr/taskbar"],
+    "modules-right": ["clock"],
+    "image#minha": {
+      "path": "@HOME@/.config/gts-vi/barra.png",
+      "size": 20,
+      "on-click": "gts-vi-ajustes"
+    },
+    "custom/arch": { "format": "Arch-lite", "tooltip": false, "on-click": "gts-vi-menu" },
+    "custom/arquivo": { "format": "Arquivo", "tooltip": false, "on-click": "pcmanfm" },
+    "custom/janela": { "format": "Janela", "tooltip": false },
+    "wlr/taskbar": { "format": "{icon}", "icon-size": 18, "tooltip-format": "{title}", "on-click": "minimize-raise", "on-click-middle": "close" },
+    "clock": { "format": "{:%H:%M}", "tooltip-format": "{:%d/%m/%Y}" }
+  },
+  {
+    "name": "dock",
+    "layer": "top",
+    "position": "bottom",
+    "width": 300,
+    "height": 56,
+    "margin-bottom": 8,
+    "spacing": 12,
+    "modules-center": ["image#programas", "image#pastas", "image#navegador", "image#terminal", "image#ajustes"],
+    "image#programas": { "path": "/usr/share/gts-vi/imagens/programas.png", "size": 40, "tooltip": false, "on-click": "fuzzel --config /usr/share/gts-vi/fuzzel.ini" },
+    "image#pastas": { "path": "/usr/share/gts-vi/imagens/pastas.png", "size": 40, "tooltip": false, "on-click": "pcmanfm" },
+    "image#navegador": { "path": "/usr/share/gts-vi/imagens/navegador.png", "size": 40, "tooltip": false, "on-click": "firefox" },
+    "image#terminal": { "path": "/usr/share/gts-vi/imagens/terminal.png", "size": 40, "tooltip": false, "on-click": "foot --config=/usr/share/gts-vi/foot.ini" },
+    "image#ajustes": { "path": "/usr/share/gts-vi/imagens/ajustes.png", "size": 40, "tooltip": false, "on-click": "gts-vi-ajustes" }
+  }
+]

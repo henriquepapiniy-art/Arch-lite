@@ -1,0 +1,6 @@
+#!/bin/sh
+# (Re)abre a barra de cima e o dock
+pkill -u "$(id -u)" -x waybar 2>/dev/null
+config="${XDG_RUNTIME_DIR:-/tmp}/gts-vi-barra.jsonc"
+sed "s|@HOME@|$HOME|g" /usr/share/gts-vi/barra/config.jsonc > "$config"
+exec waybar -c "$config" -s /usr/share/gts-vi/barra/style.css
