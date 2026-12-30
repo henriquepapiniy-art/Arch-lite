@@ -13,4 +13,4 @@ mkdir -p "$pasta"
 [ -f "$pasta/fundo.png" ] || cp /usr/share/gts-vi/imagens/fundo.png "$pasta/fundo.png"
 [ -f "$pasta/barra.png" ] || cp /usr/share/gts-vi/imagens/barra.png "$pasta/barra.png"
 
-exec labwc -C /usr/share/gts-vi/labwc
+exec systemd-cat -t gts-vi labwc -C /usr/share/gts-vi/labwc

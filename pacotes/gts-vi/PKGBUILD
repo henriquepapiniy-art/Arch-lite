@@ -1,7 +1,7 @@
 # Interface gráfica do Arch-lite
 pkgname=gts-vi
 pkgver=1.0
-pkgrel=3
+pkgrel=4
 pkgdesc="Interface gráfica do Arch-lite"
 arch=('any')
 url="https://github.com/henriquepapiniy-art/Gts-vi"
