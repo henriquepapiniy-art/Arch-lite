@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - iso/**
+      - servidor/**
       - pacotes/**
       - .github/workflows/iso.yml
 
@@ -69,6 +70,11 @@ jobs:
           mkdir -p /tmp/gtsvi-repo
           cp /tmp/gts-vi/*.pkg.tar.zst /tmp/gtsvi-repo/
           repo-add /tmp/gtsvi-repo/gtsvi.db.tar.gz /tmp/gtsvi-repo/*.pkg.tar.zst
+
+      - name: Copiar os arquivos do modo servidor para a ISO
+        run: |
+          mkdir -p iso/airootfs/usr/share/arch-lite/servidor
+          cp -r servidor/. iso/airootfs/usr/share/arch-lite/servidor/
 
       - name: Gerar ISO
         run: mkarchiso -v -r -w /tmp/work -o out iso
