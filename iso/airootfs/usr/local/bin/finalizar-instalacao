@@ -37,6 +37,10 @@ if [[ $perfil == servidor ]]; then
   install -Dm644 "$dados/jail.local" /etc/fail2ban/jail.local
   install -Dm644 "$dados/sshd.conf" /etc/ssh/sshd_config.d/10-arch-lite.conf
   install -Dm644 "$dados/issue" /etc/issue
+  # fechar a tampa não suspende (a live tinha esta regra e ela foi removida acima)
+  install -Dm644 "$dados/logind.conf" /etc/systemd/logind.conf.d/10-arch-server.conf
+  # senha temporária: cada usuário troca a senha no primeiro login (inclusive por SSH)
+  awk -F: '$3 >= 1000 && $3 < 65534 {print $1}' /etc/passwd | xargs -r -n1 chage -d 0
 
   # SSH, firewall (só o SSH entra), proteção de senha, tarefas agendadas e rede
   systemctl enable sshd.service nftables.service fail2ban.service cronie.service NetworkManager.service
