@@ -6,7 +6,6 @@ on:
     branches: [main]
     paths:
       - iso/**
-      - servidor/**
       - pacotes/**
       - .github/workflows/iso.yml
 
@@ -70,19 +69,6 @@ jobs:
           mkdir -p /tmp/gtsvi-repo
           cp /tmp/gts-vi/*.pkg.tar.zst /tmp/gtsvi-repo/
           repo-add /tmp/gtsvi-repo/gtsvi.db.tar.gz /tmp/gtsvi-repo/*.pkg.tar.zst
-
-      - name: Copiar os arquivos do modo servidor para a ISO
-        run: |
-          # usa o repositório Arch-servidor; enquanto ele for privado, usa a cópia daqui
-          if GIT_TERMINAL_PROMPT=0 git clone --depth 1 --branch arch-server https://github.com/henriquepapiniy-art/Arch-servidor /tmp/arch-servidor; then
-            origem=/tmp/arch-servidor
-            echo "Arquivos do servidor vindos do Arch-servidor"
-          else
-            origem=servidor
-            echo "::warning::Arch-servidor está privado: usando a cópia guardada neste repositório"
-          fi
-          mkdir -p iso/airootfs/usr/share/arch-lite/servidor
-          cp -r "$origem"/{sshd.conf,jail.local,logind.conf,issue} iso/airootfs/usr/share/arch-lite/servidor/
 
       - name: Gerar ISO
         run: mkarchiso -v -r -w /tmp/work -o out iso
